@@ -1,6 +1,11 @@
-import Mathlib
-import Conjectures.SampleCompression.LabelSensitivity.Rule
-import Conjectures.SampleCompression.LabelSensitivity.SubsetSix
+module
+-- Module-system port for Palomar. Original source credits are in NOTICE.
+
+public import Mathlib
+public import Conjectures.SampleCompression.LabelSensitivity.Rule
+public import Conjectures.SampleCompression.LabelSensitivity.SubsetSix
+
+@[expose] public section
 
 namespace PairCover
 
@@ -8,7 +13,7 @@ open PairSix PairRule
 
 -- For i < j the key is 6*i+j. Each byte stores one output mask.
 -- From the low byte upwards the labels (i,j) are 00, 10, 01, 11.
-private def table : ℕ → ℕ
+def table : ℕ → ℕ
   | 1 => 0x2f2e2d2c
   | 2 => 0x25242120
   | 3 => 0x1b1e2706
@@ -26,7 +31,7 @@ private def table : ℕ → ℕ
   | 29 => 0x3f2f1f0f
   | _ => 0
 
-private def readPair (i j : X) (a b : Bool) : Row :=
+def readPair (i j : X) (a b : Bool) : Row :=
   row (table (6*i.val + j.val) >>> ((if a then 8 else 0) + (if b then 16 else 0)))
 
 def g (i j : X) (a b : Bool) : Row :=

@@ -1,5 +1,10 @@
-import Mathlib
-import Conjectures.SampleCompression.LabelSensitivity.Rule
+module
+-- Module-system port for Palomar. Original source credits are in NOTICE.
+
+public import Mathlib
+public import Conjectures.SampleCompression.LabelSensitivity.Rule
+
+@[expose] public section
 
 /-! Two label-independent predictions on a triple force both of their bits.
 The remaining support receives only one fixed input when those two bits are wrong. -/

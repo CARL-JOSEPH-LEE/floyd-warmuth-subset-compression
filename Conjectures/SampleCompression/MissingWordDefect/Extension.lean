@@ -1,7 +1,12 @@
-import Mathlib
-import Conjectures.SampleCompression.MissingWordDefect.Faces
-import Conjectures.SampleCompression.MissingWordDefect.Sandwich
-import Conjectures.SampleCompression.MissingWordDefect.Seed
+module
+-- Module-system port for Palomar. Original source credits are in NOTICE.
+
+public import Mathlib
+public import Conjectures.SampleCompression.MissingWordDefect.Faces
+public import Conjectures.SampleCompression.MissingWordDefect.Sandwich
+public import Conjectures.SampleCompression.MissingWordDefect.Seed
+
+@[expose] public section
 
 namespace GapFaces
 

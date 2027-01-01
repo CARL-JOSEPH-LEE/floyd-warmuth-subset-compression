@@ -1,6 +1,11 @@
-import Paper.Six
-import Conjectures.SampleCompression.LabelSensitivity.SixLower
-import Conjectures.SampleCompression.LabelSensitivity.SixCover
+module
+-- Module-system port for Palomar. Original source credits are in NOTICE.
+
+public import Paper.Six
+public import Conjectures.SampleCompression.LabelSensitivity.SixLower
+public import Conjectures.SampleCompression.LabelSensitivity.SixCover
+
+@[expose] public section
 
 namespace SubsetRule
 

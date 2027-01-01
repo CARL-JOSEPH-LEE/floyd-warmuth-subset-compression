@@ -1,3 +1,10 @@
+Palomar edition of floyd-warmuth-subset-compression
+
+The historical notice below describes the original sources at bd911802f28709bf874fcb322f403ef0f5e017ae.
+The Lean files in this edition have been adapted to the Lean module system.
+Historical hashes and byte-for-byte statements refer to the pre-migration sources.
+All original credits remain in force. Challenge and Solution are new comparison modules.
+
 The Floyd–Warmuth Subset Compression Scheme near the Sauer Bound
 Copyright 2027 Zhongshu Li
 

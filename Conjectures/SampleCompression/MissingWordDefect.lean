@@ -1,6 +1,11 @@
-import Mathlib
-import Conjectures.SampleCompression.MissingWordDefect.Decoder
-import Conjectures.SampleCompression.MissingWordDefect.Extension
+module
+-- Module-system port for Palomar. Original source credits are in NOTICE.
+
+public import Mathlib
+public import Conjectures.SampleCompression.MissingWordDefect.Decoder
+public import Conjectures.SampleCompression.MissingWordDefect.Extension
+
+@[expose] public section
 
 theorem Conjectures.SampleCompression.MissingWordDefect : (by
   classical

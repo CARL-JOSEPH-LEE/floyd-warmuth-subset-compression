@@ -1,4 +1,9 @@
-import Paper.Fallback
+module
+-- Module-system port for Palomar. Original source credits are in NOTICE.
+
+public import Paper.Fallback
+
+@[expose] public section
 
 namespace SubsetRule
 

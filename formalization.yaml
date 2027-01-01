@@ -1,0 +1,106 @@
+version: v0.4
+project:
+  name: The Floyd–Warmuth Subset Compression Scheme near the Sauer Bound
+  description: The specified Floyd–Warmuth Subset Compression Scheme can fail on a maximal class of VC
+    dimension two. All ten rows of a six-site class defeat all labeled two-site keys. With a single missing
+    trace on each (d+1)-set, the rule succeeds within one row of the Sauer bound. For d ≥ 3 there are
+    saturated counterexamples two rows below that bound.
+  authors:
+  - Zhongshu Li
+  license: Apache-2.0
+  responsible_maintainers:
+  - Zhongshu Li
+classification:
+  arxiv:
+  - cs.LG
+  - math.CO
+  msc2020:
+  - 68Q32
+  - 05D05
+sources:
+- title: The Floyd–Warmuth Subset Compression Scheme near the Sauer Bound
+  authors:
+  - Zhongshu Li
+  id: https://hexagonmath.org/2701.00118v1
+  type: paper
+  relationship: formalizes
+  license: CC-BY-4.0
+  author_endorsement: participated
+  note: Versioned preprint presenting this result. Parts of the formal development preceded the preprint.
+- title: Floyd and Warmuth, Sample Compression, Learnability, and the Vapnik-Chervonenkis Dimension, §7.2
+  id: https://mwarmuth.bitbucket.io/pubs/J30.pdf#page=29
+  relationship: background
+  note: Question about the named compression rule on maximal classes.
+- title: Pálvölgyi and Tardos, earlier compression work on the six-site class
+  id: https://arxiv.org/abs/1811.12471
+  relationship: background
+  note: Different unlabeled compression problem.
+- title: Frankl et al., Claim 6
+  id: https://arxiv.org/abs/2005.12545
+  relationship: background
+  note: Six-site design and its saturation.
+related_formalizations:
+- id: https://github.com/CARL-JOSEPH-LEE/floyd-warmuth-subset-compression/tree/bd911802f28709bf874fcb322f403ef0f5e017ae
+  relationship: adapts
+  note: The paper repository at its pre-migration revision. This branch uses Lean modules and supplies
+    the independent comparison interface.
+- id: https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/b75ee1c1ab5bf68fb903df311a235820da4db863/lean/Conjectures/SampleCompression/LabelSensitivity/SubsetSix.lean
+  relationship: builds-on
+  note: Earlier public Lean source from Our Goldbach. See NOTICE for origins, attributions and dependencies.
+status:
+  scope: The rule keeps exactly d labeled sites when the sample has at least d sites. One gives its prediction
+    off the key. The key labels themselves are copied. In the one-missing-trace case, the absent pattern
+    fixes the prediction. This concerns the named decoder and does not resolve the general linear sample
+    compression conjecture. The six-site design itself is prior work. The paper's additional analyses
+    of fallback choices and alternative decoders are outside this comparison.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+automation:
+  methods:
+  - method: agent
+    models:
+    - OpenAI Codex
+    framework: Codex and Lean 4
+    tool_setup: AI-assisted research, Lean implementation, revision, statement transcription and compilation
+      checks using Mathlib.
+    prompting_notes: Develop and check the mathematical argument, then align each public statement with
+      the pinned source.
+  notes: The author directed the project. OpenAI Codex contributed substantially to mathematical research,
+    formal proofs, manuscript preparation and review. Exact model versions and costs across sessions were
+    not tracked here.
+fidelity:
+  divergences: The rule keeps exactly d labeled sites when the sample has at least d sites. One gives
+    its prediction off the key. The key labels themselves are copied. In the one-missing-trace case, the
+    absent pattern fixes the prediction. This concerns the named decoder and does not resolve the general
+    linear sample compression conjecture. The six-site design itself is prior work. The paper's additional
+    analyses of fallback choices and alternative decoders are outside this comparison.
+review:
+  status: self-assessed
+  notes: Checked against the linked Lean statements and the preprint with AI assistance. No independent
+    human certification of the full correspondence is claimed.
+alignment:
+  namespace: Registry
+  statements:
+  - source: Proposition 2.1
+    lean: Registry.six_sites
+    module: Solution
+    status: proved
+    note: The six-site design is maximal at VC dimension two and the prescribed rule fails for every full
+      row.
+  - source: One-row guarantee
+    lean: Registry.one_short
+    module: Solution
+    status: proved
+    note: A unique gap on each (d+1)-set guarantees success for all eligible samples within one row of
+      the Sauer bound.
+  - source: Deficiency-two construction
+    lean: Registry.two_short
+    module: Solution
+    status: proved
+    note: Deficiency two already allows failure throughout the indicated dimension and size range.
+acknowledgements: Our Goldbach Community, the Lean and Mathlib contributors, and the authors and contributors
+  credited in the paper and NOTICE.

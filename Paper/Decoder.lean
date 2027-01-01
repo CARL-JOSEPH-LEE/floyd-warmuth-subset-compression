@@ -1,4 +1,9 @@
-import Conjectures.SampleCompression.MissingWordDefect
+module
+-- Module-system port for Palomar. Original source credits are in NOTICE.
+
+public import Conjectures.SampleCompression.MissingWordDefect
+
+@[expose] public section
 
 /-! The labeled decoder in Floyd and Warmuth, §7.2. On a retained site
 the rule copies its label. We model the queries outside the key. -/

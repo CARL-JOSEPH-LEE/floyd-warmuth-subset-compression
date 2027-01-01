@@ -1,6 +1,11 @@
-import Paper.Lift
-import Paper.Repair
-import Paper.Sizes
+module
+-- Module-system port for Palomar. Original source credits are in NOTICE.
+
+public import Paper.Lift
+public import Paper.Repair
+public import Paper.Sizes
+
+@[expose] public section
 /-! Extremal cases for the printed decoder. See also SubsetRule.six_sites,
 SubsetRule.optimal_table, SubsetRule.two_short and GapFaces.recover_sample. -/
 

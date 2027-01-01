@@ -1,4 +1,9 @@
-import Paper
+module
+-- Module-system port for Palomar. Original source credits are in NOTICE.
+
+public import Paper
+
+@[expose] public section
 
 /- Every public theorem in the proof modules, including the upstream files. -/
 

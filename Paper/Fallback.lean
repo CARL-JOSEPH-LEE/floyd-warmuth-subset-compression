@@ -1,4 +1,9 @@
-import Paper.Decoder
+module
+-- Module-system port for Palomar. Original source credits are in NOTICE.
+
+public import Paper.Decoder
+
+@[expose] public section
 
 /-! Failure with a single exceptional face. The base is checked by the Lean
 kernel. Each lift places the old example in the upper layer. -/

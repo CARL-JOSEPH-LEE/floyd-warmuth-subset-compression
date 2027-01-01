@@ -94,3 +94,14 @@ Goldbach 的两次早期证明分别为[六点标签依赖](https://github.com/C
 研究、证明开发、文献检索、撰稿与修订使用了人工智能辅助。感谢 [Our Goldbach 社区](https://www.goldbach.tech/)提供研究和证明验证平台，感谢 Lean 与 Mathlib 的贡献者。早期证明的出处见[来源说明](NOTICE)。
 
 英文预印本于 2027 年 1 月 1 日在 Hexagon 公开，采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 许可。仓库代码采用 [Apache 2.0](LICENSE) 许可。引用形式化证明时，请注明所用的 Git 提交哈希。
+
+## Palomar 核验版本
+
+本分支将论文配套代码迁移到 Lean 模块系统。上文的历史链接、文件哈希及原样保留的说明均对应[迁移前的版本](https://github.com/CARL-JOSEPH-LEE/floyd-warmuth-subset-compression/tree/bd911802f28709bf874fcb322f403ef0f5e017ae)。
+
+核验范围见[独立命题](Challenge.lean)、[证明入口](Solution.lean)和[来源与范围说明](formalization.yaml)。命题文件按核验规范留空。证明入口单独导入已证明的模块，不导入命题文件。
+
+```sh
+lake exe cache get
+lake build Challenge Solution
+```

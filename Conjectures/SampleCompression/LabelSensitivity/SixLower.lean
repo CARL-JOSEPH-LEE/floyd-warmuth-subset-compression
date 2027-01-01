@@ -1,6 +1,11 @@
-import Mathlib
-import Conjectures.SampleCompression.LabelSensitivity.Forced
-import Conjectures.SampleCompression.LabelSensitivity.SubsetSix
+module
+-- Module-system port for Palomar. Original source credits are in NOTICE.
+
+public import Mathlib
+public import Conjectures.SampleCompression.LabelSensitivity.Forced
+public import Conjectures.SampleCompression.LabelSensitivity.SubsetSix
+
+@[expose] public section
 
 namespace PairSix
 

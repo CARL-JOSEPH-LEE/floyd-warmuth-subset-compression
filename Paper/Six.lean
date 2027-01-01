@@ -1,5 +1,10 @@
-import Paper.Decoder
-import Conjectures.SampleCompression.LabelSensitivity.SubsetSix
+module
+-- Module-system port for Palomar. Original source credits are in NOTICE.
+
+public import Paper.Decoder
+public import Conjectures.SampleCompression.LabelSensitivity.SubsetSix
+
+@[expose] public section
 
 namespace SubsetRule
 

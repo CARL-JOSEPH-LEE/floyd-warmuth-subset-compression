@@ -1,4 +1,9 @@
-import Paper.Six
+module
+-- Module-system port for Palomar. Original source credits are in NOTICE.
+
+public import Paper.Six
+
+@[expose] public section
 
 /-! A boundary on interpretation. Admitting additional signed singletons can
 repair the six-point example without changing any of its pair predictions. -/
