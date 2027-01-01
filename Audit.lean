@@ -148,6 +148,10 @@ import Paper
 #print axioms SubsetRule.same_design
 #print axioms SubsetRule.six_sites
 
+-- Paper/Sizes.lean
+#print axioms SubsetRule.singleton_cover
+#print axioms SubsetRule.partial_samples
+
 -- Paper.lean
 #print axioms SubsetRule.maximum_success
 #print axioms SubsetRule.separation

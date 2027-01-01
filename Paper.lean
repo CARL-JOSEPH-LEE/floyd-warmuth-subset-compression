@@ -1,6 +1,6 @@
 import Paper.Lift
 import Paper.Repair
-
+import Paper.Sizes
 /-! Extremal cases for the printed decoder. See also SubsetRule.six_sites,
 SubsetRule.optimal_table, SubsetRule.two_short and GapFaces.recover_sample. -/
 
