@@ -43,4 +43,17 @@ theorem optimal_table : PairRule.Works H PairCover.g ∧
     ∀ g, PairRule.Works H g → 6 ≤ PairRule.Count H g :=
   ⟨PairCover.cover, le_antisymm PairCover.bound (lower _ PairCover.cover), lower⟩
 
+/-- Full rows alone admit a decoder with no label-dependent exterior.
+Read a pair in this list and output the remaining point outside it. -/
+def third (P : Finset X) : X :=
+  if P = {0,1} then 2 else if P = {1,3} then 0 else
+  if P = {0,2} then 5 else if P = {0,3} then 4 else
+  if P = {0,4} then 5 else if P = {1,2} then 4 else
+  if P = {1,5} then 3 else if P = {1,4} then 5 else
+  if P = {2,4} then 3 else if P = {2,3} then 5 else 0
+
+theorem full_rows :
+    ∀ B ∈ blocks, ∃ P ⊆ B, P.card = 2 ∧ third P ∉ P ∧ insert (third P) P = B := by
+  decide +kernel
+
 end SubsetRule

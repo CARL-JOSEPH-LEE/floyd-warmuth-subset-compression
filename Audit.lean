@@ -142,6 +142,7 @@ import Paper
 #print axioms SubsetRule.coordinates
 #print axioms SubsetRule.table_check
 #print axioms SubsetRule.optimal_table
+#print axioms SubsetRule.full_rows
 
 -- Paper/Six.lean
 #print axioms SubsetRule.same_design
