@@ -29,4 +29,16 @@ theorem separation {d : ℕ} (p : 5 ≤ d) :
     exact ⟨m,e⟩
   · exact recover_sample hm lo.1 c.ge Subset.rfl (by omega) (hm.fits hh)
 
+/-- The two terms in the deletion identity are individually nonnegative. -/
+theorem deficiency_split {X : Type} [DecidableEq X] {V : Finset X}
+    {i : X} {d : ℕ} {H : Finset (Finset X)} (fresh : i ∉ V)
+    (lo : Low (insert i V) (d+1) H) :
+    (small (insert i V) (d+1)).card - H.card =
+      ((small V (d+1)).card - (project V H).card) +
+      ((small V d).card - (twin i V H).card) := by
+  have p := (lo.project (subset_insert i V)).sauer
+  have t := (Low.twin fresh lo).sauer
+  rw [small_card fresh,split_card fresh lo.1]
+  omega
+
 end SubsetRule

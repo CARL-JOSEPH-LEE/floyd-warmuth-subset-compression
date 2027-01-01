@@ -150,3 +150,4 @@ import Paper
 -- Paper.lean
 #print axioms SubsetRule.maximum_success
 #print axioms SubsetRule.separation
+#print axioms SubsetRule.deficiency_split
