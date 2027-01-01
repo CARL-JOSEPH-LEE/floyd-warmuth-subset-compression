@@ -1,10 +1,12 @@
 # 两个带标签的点，能还原六个点吗？
 
-[阅读英文论文](manuscript/main.pdf) · [原始问题](https://mwarmuth.bitbucket.io/pubs/J30.pdf#page=29) · [证明索引](#证明索引) · [本地复现](#本地复现)
-
 **能。可是 Floyd 和 Warmuth 提出的那套规则，无论选哪两个点，连一行都还原不了。** 换一种用法，只要允许十五对中的三对在预测其他位置时参考自己的标签，就能还原所有至少含两个点的合法样本。两对不够。若只要求还原整行、无需兼顾部分样本，零对就够。
 
-这是论文《The Floyd–Warmuth Subset Compression Scheme near the Sauer Bound》的证明仓库。作者为 Zhongshu Li，来自 [Our Goldbach 社区](https://www.goldbach.tech/)。
+**Hexagon 英文预印本**　[The Floyd–Warmuth Subset Compression Scheme near the Sauer Bound](https://hexagonmath.org/2701.00118v1)
+
+[Zhongshu Li](https://hexagonmath.org/users/user_abbd0e08-0f77-45cf-b74a-f015d55821b1) · 2701.00118v1 · [阅读 PDF（10 页）](https://hexagonmath.org/pdf/2701.00118v1) · [下载 LaTeX 源码](https://hexagonmath.org/src/2701.00118v1) · [BibTeX](https://hexagonmath.org/api/bibtex/2701.00118v1) · [引用信息](CITATION.cff)
+
+[仓库版 PDF](manuscript/main.pdf) · [仓库版源码](manuscript/main.tex) · [原始问题](https://mwarmuth.bitbucket.io/pubs/J30.pdf#page=29) · [证明索引](#证明索引) · [本地复现](#本地复现)
 
 ## 十个三元组里的反例
 
@@ -89,4 +91,6 @@ lake env lean Audit.lean
 
 Goldbach 的两次早期证明分别为[六点标签依赖](https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/b75ee1c1ab5bf68fb903df311a235820da4db863)和[缺失串与缺额](https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/f7d10fe4c3c9602bceb013d55b477596bf611512)。相关源文件逐字节保留在 `Conjectures` 目录。新增的原文解码器、坐标对应、七点反例、维数提升与统一结论位于 `Paper` 目录及 `Paper.lean`。
 
-研究、证明开发、文献检索、撰稿与修订使用了人工智能辅助。感谢 Our Goldbach 社区提供研究和证明验证平台，感谢 Lean 与 Mathlib 的贡献者。引用、授权及文件来源见 [引用信息](CITATION.cff)、[许可证](LICENSE) 和[来源说明](NOTICE)。
+研究、证明开发、文献检索、撰稿与修订使用了人工智能辅助。感谢 [Our Goldbach 社区](https://www.goldbach.tech/)提供研究和证明验证平台，感谢 Lean 与 Mathlib 的贡献者。早期证明的出处见[来源说明](NOTICE)。
+
+英文预印本于 2027 年 1 月 1 日在 Hexagon 公开，采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 许可。仓库代码采用 [Apache 2.0](LICENSE) 许可。引用形式化证明时，请注明所用的 Git 提交哈希。
