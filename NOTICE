@@ -1,0 +1,20 @@
+The Floyd–Warmuth Subset Compression Scheme near the Sauer Bound
+Copyright 2027 Zhongshu Li
+
+The Lean files under Conjectures/SampleCompression are unmodified copies
+of proofs contributed by Zhongshu Li to the Our Goldbach Community project
+goldbach-proofs, under the Apache License, Version 2.0.
+
+Source: https://github.com/CGandGameEngineLearner/goldbach-proofs
+
+LabelSensitivity/{Rule,Forced,SubsetSix,SixCover,SixLower}.lean
+  b75ee1c1ab5bf68fb903df311a235820da4db863 (31 December 2026 UTC)
+  L-sample-compression-label-sensitivity
+
+MissingWordDefect.lean and MissingWordDefect/*.lean
+  f7d10fe4c3c9602bceb013d55b477596bf611512 (1 January 2027 UTC)
+  L-sample-compression-missing-word-defect
+
+The manuscript, Paper.lean, Paper/*.lean and Audit.lean accompany this
+independent edition. Source files in this repository use Apache-2.0.
+Lean and Mathlib are external dependencies subject to their own licenses.
