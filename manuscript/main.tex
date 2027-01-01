@@ -1,0 +1,434 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[hmargin=30mm,vmargin=27mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,hyperref}
+\definecolor{link}{RGB}{0,0,145}
+\hypersetup{hypertexnames=false,unicode=true,colorlinks=true,allcolors=link,
+ pdfauthor={Zhongshu Li},pdftitle={The Floyd–Warmuth Subset Compression Scheme near the Sauer Bound},
+ pdfsubject={Combinatorics of binary concept classes},
+ pdfkeywords={sample compression, VC dimension, maximal classes, Sauer bound},pdflang={en},
+ bookmarksopen=true,bookmarksnumbered=true}
+\setlength{\parindent}{16pt}
+\setlength{\emergencystretch}{1.6em}
+\linespread{1.055}
+\clubpenalty=9900\widowpenalty=9900\displaywidowpenalty=9800
+\raggedbottom
+\setcounter{tocdepth}{1}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{prop}[theorem]{Proposition}
+\newcommand{\Hd}[1]{\par\medskip\noindent\textbf{#1}\quad}
+\newcommand{\refn}[1]{\unskip\nobreak\hspace{.06em}\textsuperscript{\normalfont\scriptsize\hyperlink{ref#1}{[#1]}}}
+\newcommand{\first}[1]{\hypertarget{cite#1}{}\refn{#1}}
+\newcommand{\tr}[2]{#1|_{#2}}
+\newcommand{\gaps}{G_H}
+\newcommand{\vc}{\operatorname{VC}}
+\newcommand{\defi}{D_d}
+\newcommand{\B}{\mathcal B}
+\newcommand{\repo}{https://github.com/CARL-JOSEPH-LEE/floyd-warmuth-subset-compression}
+\newcommand{\pcode}[3]{\href{\repo/blob/752cf9e5033fd53c1d8b7aec3cfec51eb290f412/#1.lean\#L#2}{#3}}
+\newcommand{\gcode}[3]{\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/f7d10fe4c3c9602bceb013d55b477596bf611512/lean/Conjectures/SampleCompression/MissingWordDefect/#1.lean\#L#2}{#3}}
+\newcommand{\scode}[3]{\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/b75ee1c1ab5bf68fb903df311a235820da4db863/lean/Conjectures/SampleCompression/LabelSensitivity/#1.lean\#L#2}{#3}}
+\newcommand{\entry}[2]{\item[\hypertarget{ref#1}{\hyperlink{cite#1}{\normalfont[#1]}}] #2}
+\begin{document}
+\pdfbookmark[0]{The Floyd–Warmuth Subset Compression Scheme near the Sauer Bound}{title}
+\begin{center}
+\vspace*{5pt}
+{\fontsize{18}{22}\selectfont The Floyd--Warmuth Subset Compression Scheme\\[2pt]near the Sauer Bound\par}
+\vspace{10pt}
+{\large\hypersetup{urlcolor=black}\href{https://orcid.org/0009-0000-8241-0182}{Zhongshu Li}\par}
+\vspace{2pt}
+{\normalsize\hypersetup{urlcolor=black}\href{https://www.goldbach.tech/}{Our Goldbach Community}\par}
+\end{center}
+\vspace{2pt}
+\begin{abstract}
+Floyd and Warmuth asked whether their Subset Compression Scheme works for every maximal class of VC dimension $d$. We give a negative answer for the exact $d$-site rule of their Section~7.2. On the ten blocks of the $2$-$(6,3,2)$ design, no labeled pair reconstructs even one full row. Among pair decoders recovering every realizable sample of at least two sites, the minimum number of pairs whose labels affect exterior predictions is three. With a unique missing word on each $(d+1)$-set, the scheme succeeds one row below the bound and can fail two rows below it for every $d\ge3$ and $n\ge d+2$. With two missing words on just one such set, the published fallback can already fail one row below the bound for every $d\ge5$ and $n=d+2$. Fixing either omission in advance restores recovery. We formalize the results in Lean~4.
+\end{abstract}
+
+\section{The question}
+
+Three of six points are positive. They form one of ten known triples. Can two labeled points tell us all six labels? The rule of Floyd and Warmuth fails for every triple and every pair. Changing the predictions at just five of the fifteen pairs gives a decoder that works even if we observe only part of a row.
+
+Floyd and Warmuth posed the general question in a 1993 report\first{1} and again in Section~7.2 of their 1995 paper.\first{2} They had proved that a class attaining the Sauer bound admits compression to its VC dimension. Would their local reconstruction rule work whenever adding any new row increases the VC dimension?
+
+\Hd{The two extremal conditions.}
+Write a binary word on a finite set $U$ of $n$ sites as its set of ones. A class $H\subseteq 2^U$ has trace $\tr{H}{T}=\{T\cap h:h\in H\}$ and set of missing words
+\[
+ \gaps(T)=2^T\setminus\tr{H}{T}\qquad (T\subseteq U).
+\]
+A set $T$ is shattered if $\gaps(T)=\varnothing$. The VC dimension is the largest size of a shattered set, with value $-1$ for the empty class. A class with no shattered $(d+1)$-set is \emph{maximal} at $d$ if adding any absent row violates this constraint. It is \emph{maximum} at $d$ if its deficiency from the Sauer bound\first{3} is zero, where
+\[
+ M_d(n)=\sum_{j=0}^d\binom nj,\qquad \defi(H)=M_d(n)-|H|.
+\]
+We use $M_{-1}(n)=0$. Maximum implies maximal. The converse fails.
+
+The six-point example has deficiency twelve. Can the rule fail just one row below the bound? The answer turns on what the decoder does when a trace omits two words.
+
+\newpage
+\Hd{The precise decoder.}
+Fix a class with $\vc(H)\le d$. A sample labels a set $S\subseteq U$. Write $h\cap S$ for its positives, with $h\subseteq U$, and $h(z)$ for the bit at $z\in S$. The sample is \emph{realizable} if $h\cap S\in\tr H S$. For the published rule take $h\in H$ witnessing realizability. The encoder sends a key $I\subseteq S$ of size $d$, together with its labels, in no particular order. The decoder copies these labels. For a query $z\notin I$, put $T=I\cup\{z\}$. The layer at bit $b$ is full if every word on $I$ occurs in $\tr H T$ with bit $b$ at $z$.
+
+\begin{enumerate}
+\setlength{\itemsep}{1pt}
+\item If a layer is full, predict its bit. At most one can be full.
+\item Otherwise, predict the bit forced by the labels on $I$ if there is only one possible bit. If both are possible, predict zero.
+\end{enumerate}
+
+Success requires one key that answers \emph{all} queries in $S\setminus I$ correctly. The resulting word on $U$ may lie outside $H$. We follow the displayed compression and reconstruction instructions on pp.~297--298,\refn{2} both of which specify exactly $d$ sites, although the preceding discussion mentions searching up to size $d$. We consider $|S|\ge d$ throughout. Smaller samples may be sent whole.
+
+For a realizable sample, the decoder returns one precisely when
+\begin{equation}\label{eq:one}
+ \bigl(\forall w\in\gaps(T),\ z\notin w\bigr)
+ \quad\text{or}\quad I\cap h\in\gaps(T).
+\end{equation}
+Indeed the first condition says that the one-layer is full. The second says that the zero-extension of the key is absent. On a realizable sample this forces a one and rules out a full zero-layer.
+
+\Hd{A choice made before seeing the sample.}
+For each $(d+1)$-set $T$, fix a word $m_T\in\gaps(T)$. Consider the prediction
+\begin{equation}\label{eq:fixed}
+                  \widehat h_I(z)=1-m_{I\cup\{z\}}(z).
+\end{equation}
+Whenever a layer is full, every choice gives exactly the published prediction. In particular, if $|\gaps(T)|=1$ for every $T$ of size $d+1$, the fallback is never used. When both layers have omissions the two rules can differ.
+
+\begin{theorem}\label{th:main}
+There is a maximal class of VC dimension two on which the Floyd--Warmuth scheme fails. The following bounds locate failures near maximum size.
+\begin{enumerate}
+\renewcommand{\labelenumi}{\textup{(\roman{enumi})}}
+\item If $\vc(H)\le d$ and $\defi(H)\le1$, every fixed choice in \eqref{eq:fixed} succeeds. For each such choice, it suffices that the sample avoid the chosen words on all its $(d+1)$-sets.
+\item For every $d\ge3$ and $n\ge d+2$ there is a maximal class of VC dimension $d$ and deficiency two with exactly one missing word on each $(d+1)$-set. Some row defeats every key.
+\item For every $d\ge5$ and $n=d+2$ there is a maximal class of VC dimension $d$ and deficiency one on which the published decoder fails. Just one $(d+1)$-set has two missing words. All the others have one each.
+\end{enumerate}
+\end{theorem}
+
+The examples in (ii) work regardless of the fallback. In (iii) either fixed choice works on every realizable sample, yet the published rule fails on a full row. Thus the distinction between choosing a missing word once and resolving each query separately matters at the very first step below maximum size.
+
+\newpage
+\Hd{Relation to earlier results.}
+The example in Figure~6 of Floyd and Warmuth\refn{2} separates two schemes. In Section~6.1 the encoder needs a common $d$-cube through the sample word in the projected class. The decoder already tests queries separately. Section~7.2 accepts any key whose predictions succeed, which suffices for their example. The empty reductions discussed by Kuzmin and Warmuth\first{4} in Section~8 concern the common cube. Moran and Warmuth\first{5} use inclusion-maximal cubes of possibly smaller dimension for extremal classes.
+
+An unlabeled decoder receives no labels at all. Pálvölgyi and Tardos\first{6} proved that unlabeled compression can require more than $d$ sites. Our keys still copy their own labels even when exterior predictions ignore them. Conversely, the rule in \eqref{eq:one} imposes neither stability under removal of unretained sites nor membership of the output in the class. The lower bounds of Hanneke and Shaeiri\first{7}\first{8} under those respective restrictions address different questions. The general conjecture asks for \emph{some} labeled scheme of size $O(d)$. Cai et al.\first{9} give a bound of order $d^2\log^2 d$ for binary classes. The failure of a specified decoder leaves that question untouched.
+
+\section{Six sites and three label-dependent pairs}\label{sec:six}
+
+On $U=\mathbb Z/6\mathbb Z$, take the triples whose sum lies in $\{1,3,4\}$ modulo six. In increasing order of the representatives $0,\ldots,5$ they are
+\begin{equation}\label{eq:blocks}
+ \B=\{012,013,025,034,045,124,135,145,234,235\}.
+\end{equation}
+Here $012$ means $\{0,1,2\}$. This is the design $W_6$ for which Pálvölgyi and Tardos\refn{6} record an unlabeled compression number of three. The modular description and saturation appear in Frankl, Kiselev, Kupavskii and Patkós\first{10} (Proposition~5 and the construction preceding Claim~6 in the preprint). We recall the counts because they also determine the decoder.
+
+Every pair lies in two blocks and each point in five, by \eqref{eq:blocks}. Each four-set therefore contains $10-5-5+2=2$ blocks. For a triple $T$, let $c(T)=1$ if it is a block and $0$ otherwise. The number of blocks restricting to a \emph{specified} pattern on $T$ is given by inclusion--exclusion.
+\[
+\begin{array}{c|rrrr}
+ \text{weight of pattern}&0&1&2&3\\ \hline
+ \text{multiplicity}&1-c(T)&1+c(T)&2-c(T)&c(T)
+\end{array}
+\]
+Thus the only missing word is constant with bit $1-c(T)$. All pairs are shattered. A new row of weight three puts three ones on a nonblock. A row of weight at most two has a block among its zeros, and a row of weight at least four has a nonblock among its ones. In each case the new row fills the unique omission on a triple. This proves maximality at dimension two.
+
+\begin{prop}\label{pr:fail}
+No labeled pair reconstructs any full row of $\B$ under the Subset Compression Scheme.
+\end{prop}
+\begin{proof}
+For a pair $P$, the predicted positives outside $P$ are precisely the two points $p,q$ completing $P$ to blocks. A successfully reconstructed block would contain $p,q$ and one member of $P$. It would be a third block in $P\cup\{p,q\}$, which is impossible.
+\end{proof}
+
+For example, $01$ predicts ones at $2$ and $3$, so it fails on $012$.
+
+\newpage
+For full rows alone, we could instead assign the ten blocks in \eqref{eq:blocks}, in order, to the ten distinct pairs
+\[
+           01,\ 13,\ 02,\ 03,\ 04,\ 12,\ 15,\ 14,\ 24,\ 23.
+\]
+Each pair lies in its block and could predict the third point as the only exterior one. The exterior predictions need no labels. A partial sample may omit the assigned pair.
+
+\Hd{How much use of the labels is necessary?}
+Allow an arbitrary decoder of unordered labeled pairs that copies the retained labels. Call a pair \emph{sensitive} if changing its labels can change a prediction outside the pair. All four inputs occur for every pair.
+
+\begin{prop}\label{pr:repair}
+Among decoders using exactly two sites that recover every realizable sample on at least two sites of $\B$, the minimum number of sensitive pairs is three.
+\end{prop}
+\begin{proof}
+On $T=\{u,v,x\}$ suppose the pairs $ux,vx$ are insensitive. Let their predictions at $v,u$ be $s,t$, respectively. Prescribe $h(u)=1-t$ and $h(v)=1-s$. Neither of the two pairs can work, whatever the bit at $x$. The pair $uv$ can give only one answer at $x$. Hence one extension is the missing word, forcing $s=t=c(T)$.
+
+Suppose there are at most two sensitive pairs. On every triple containing at most one of them, all insensitive pairs therefore make the predictions of Proposition~\ref{pr:fail}. Only if the two sensitive pairs meet can there be an exception, at the third pair in their common triple. This pair can change just one exterior bit from the original prediction. Its exterior then has weight one or three, so a full block would need either both points of the pair or neither. It can account for at most one block. The sensitive pairs account for at most four blocks each, one per input. This covers at most nine of the ten blocks.
+
+For equality keep the two completions of each pair except for the five rows below. Entries list the exterior ones. In a column $bc$ the bits $b,c$ refer to the smaller and larger site, respectively.
+\begin{center}
+\begin{tabular}{ccccc}
+\toprule
+Pair & $00$ & $10$ & $01$ & $11$\\
+\midrule
+$01$ & $235$ & $235$ & $235$ & $235$\\
+$02$ & $135$ & $15$ & $14$ & $1$\\
+$05$ & $234$ & $13$ & $14$ & $2$\\
+$15$ & $034$ & $34$ & $04$ & $34$\\
+$25$ & $3$ & $3$ & $3$ & $3$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Only $02,05,15$ are sensitive. For a finite check, loop over $B\in\B$ and $S\subseteq U$ with $|S|\ge2$. For each $P\in\binom S2$ look up the exterior set $E$ for the labels of $B$ on $P$. Count a success if
+\[
+                E\cap(S\setminus P)=B\cap(S\setminus P).
+\]
+For $|S|=2,3,4,5,6$ respectively, the numbers of cases with at least one success are $150,200,150,60,10$. Each is $10\binom6{|S|}$. Lean checks all 570 cases.
+\end{proof}
+
+\Hd{Why the key size matters.}
+With the original two completions for every pair, the same test gives $150,200,150,60,0$. Thus one can keep every original pair prediction if additional singleton messages are allowed. For the ten full rows in \eqref{eq:blocks}, assign the distinct labeled sites
+\[
+             0^+,\ 1^+,\ 2^+,\ 3^+,\ 4^+,\ 0^-,\ 2^-,\ 5^+,\ 1^-,\ 4^-,
+\]
+where $+$ denotes one and $-$ zero. Each message occurs in its assigned row, which the decoder can return. This extension lies outside the exact-size instructions in Section~7.2.
+
+\section{Recovery one row below the bound}\label{sec:positive}
+
+Fix a missing word $m_T$ on each $(d+1)$-set. We call a labeling of $S$ \emph{admissible} if $h\cap T\ne m_T$ for every such $T\subseteq S$. Every realizable sample is admissible. This formulation of pattern avoidance is a special case of the families considered by Kusch and Mészáros.\first{11} We will need admissibility in the induction, where a witness to realizability may be lost.
+
+\subsection{Deletion and cubes}
+
+For $i\in U$ and $V=U\setminus\{i\}$ form the projection and the reduction
+\[
+ P_i=\tr H V,\qquad B_i=\{a\subseteq V:a\in H,\ a\cup\{i\}\in H\}.
+\]
+If $\vc(H)\le d$, the respective bounds are $d$ and $d-1$. Indeed, a shattered $d$-set in $B_i$ would extend by $i$ to a shattered $(d+1)$-set. The bound $-1$ means the family is empty. Counting the nonempty fibers and counting the double fibers once more gives $|H|=|P_i|+|B_i|$. With Pascal's identity this proves the Sauer bound by induction on $n$, starting with $n=0$. It also gives
+\begin{equation}\label{eq:def}
+ D_d(H)=D_d(P_i)+D_{d-1}(B_i).
+\end{equation}
+Both summands are nonnegative. In particular projection to any subset cannot increase the deficiency.
+
+Every projection of a maximum class is maximum at the same bound, even when the number of remaining sites is below $d$. Comparing sizes on $d$ or fewer sites and on $d+1$ sites shows that the former traces are full and the latter each omit one word. A word avoiding all these omissions belongs to the class, since otherwise it could be added without exceeding VC dimension $d$.
+
+An $I$-cube in $H$ consists of the rows $b\cup v$ for all $v\subseteq I$, with the same $b\subseteq U\setminus I$. Its direction is $I$. For $|I|=d$ this cube forces \eqref{eq:fixed} to predict exactly $b$ outside $I$, whatever labels are transmitted. Indeed, at each outside site the layer carrying its bit in $b$ is full.
+
+\begin{lemma}\label{lem:cubes}
+Suppose $0\le d\le n$.
+\begin{enumerate}
+\item A maximum class at $d$ contains a cube in every $d$-direction.
+\item Any family with a cube in every $d$-direction has at least $M_d(n)$ rows.
+\item In a maximum class every row lies on a $d$-cube. No word outside the class can be reconstructed on $U$ by \eqref{eq:fixed}.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+The maximum-class cube assertions go back to Welzl, as recorded by Floyd and Warmuth\refn{2} (\href{https://mwarmuth.bitbucket.io/pubs/J30.pdf\#page=17}{Corollary~2} and \href{https://mwarmuth.bitbucket.io/pubs/J30.pdf\#page=19}{Theorem~10}). For the first part a maximum class at zero consists of one row. Otherwise take $i\in I$. By \eqref{eq:def}, $B_i$ is maximum at $d-1$. Lift an $(I\setminus\{i\})$-cube from $B_i$ by using both values of $i$.
+
+For the second part, $d=0$ requires a row and $d=n$ requires the full cube. Otherwise fix $i$. The directions avoiding $i$ give all $d$-directions in $P_i$, and the directions containing $i$ give all $(d-1)$-directions in $B_i$. Induct on $n$ and add the bounds. This is the cube half of the sandwich inequality in the case we need.
+
+Deleting a row on no $d$-cube from a maximum class would now contradict the second part. Finally, for any proposed key $I$, the first part provides an $I$-cube. The predicted exterior together with any labels on $I$ gives a row of that cube.
+\end{proof}
+
+\newpage
+\begin{lemma}\label{lem:projection}
+If $0<d\le n$, $\vc(H)\le d$ and $\defi(H)\le1$, some $P_i$ is maximum at $d$.
+\end{lemma}
+\begin{proof}
+If none were maximum, every $B_i$ would be maximum at $d-1$ by \eqref{eq:def}. Lifting as above would give all $d$-directions in $H$. Lemma~\ref{lem:cubes} would then make $H$ maximum, contradicting our assumption on the projections.
+\end{proof}
+
+For classes of VC dimension exactly $d$, Rubinstein, Rubinstein and Bartlett\first{12} already obtain a projection lowering any positive deficiency (Proposition~3). Their embedding theorem gives a maximum superclass of dimension at most $d+D_d(H)$ (Theorem~4). At deficiency one our task is to recover with $d$ sites even when this bound allows $d+1$.
+
+\subsection{When a site is forced}
+
+\begin{proof}[Proof of Theorem~\ref{th:main}\textup{(i)}]
+Project to $S$. The missing words on sets contained in $S$ stay the same and the deficiency does not increase. Hence we may take $S=U$. Induct on $d$. For $d=0$, admissibility determines every bit from the missing singleton words. If $n=d$, send the entire sample. Assume $0<d<n$.
+
+Say that $i$ is \emph{locked} if some $d$-set $T\subseteq U\setminus\{i\}$ satisfies
+\begin{equation}\label{eq:lock}
+             h\cap T=m_{T\cup\{i\}}\setminus\{i\}.
+\end{equation}
+Admissibility forces the bit of $h$ at $i$ to be opposite to the missing bit. Thus $T$ predicts $i$ correctly, and every admissible word agreeing with $h$ on $T$ agrees at $i$.
+
+\emph{An unlocked site.}
+For such an $i$, use the class $B_i$ at bound $d-1$. Equation~\eqref{eq:def} gives deficiency at most one. On each $d$-set $T$ of the remaining sites choose
+\[
+             m'_T=m_{T\cup\{i\}}\setminus\{i\}.
+\]
+This word is missing from the trace of $B_i$, since otherwise both extensions at $i$ would occur in the original trace. The restriction of $h$ avoids every $m'_T$ precisely because $i$ is unlocked. By induction there is a key of size $d-1$. Adjoin $i$ and its label. For each query still outside the key, the missing bit used in the smaller problem agrees with the one used in the original problem.
+
+\emph{All sites locked.}
+Choose $i$ with maximum projection $P_i$ by Lemma~\ref{lem:projection}. Let $T$ witness its lock. The restriction of $h$ to $V=U\setminus\{i\}$ belongs to $P_i$, since it avoids all the unique omissions there. Take a $d$-cube of $P_i$ through this row and denote its direction by $J$.
+
+We claim that $J=T$. For each $j\in J$, flip only $j$ in the projected row and lift the resulting corner to a row $a\in H$. If $a$ agreed with $h$ at $i$, it would differ only at $j$, contradicting the lock at $j$. So $a$ differs at $i$. If $j\notin T$, then $a$ agrees with $h$ on $T$, contradicting the lock at $i$. Thus $J\subseteq T$, and both sets have size $d$. The key $J$ works throughout $V$ by the cube property and at $i$ by \eqref{eq:lock}.
+\end{proof}
+
+\section{Two rows below the bound}\label{sec:two}
+
+To prove Theorem~\ref{th:main}(ii) we start with five sites. Two ways of adjoining a site then let us vary the number of sites and the dimension separately.
+
+Call $H$ \emph{sharp at $k$} if every set of fewer than $k$ sites is shattered, every $k$-set has a unique missing word, and every absent row agrees with such a word on some $k$-set. The last condition gives maximality at $k-1$. A maximum class at $k-1$ is sharp at $k$, including the empty class at $k=0$.
+
+\subsection{A five-site obstruction}
+
+Use the bit mask $\sum_{i\in a}2^i$ for a row or a set of sites $a\subseteq\{0,1,2,3,4\}$. Remove from the full cube the eight rows
+\[
+                     2,\ 3,\ 8,\ 12,\ 14,\ 17,\ 18,\ 25 .
+\]
+The remaining family $H$ has $24=M_3(5)-2$ rows. Take $h=0$. A word on four sites is missing exactly when both its extensions were removed. This is the edge case of the complementary cube description of maximal classes by Rubinstein, Bartlett and Rubinstein\first{13} (Theorem~31 and Lemma~32). The complete list of removed edges is
+\[
+\begin{array}{c|ccccc}
+  \text{four-set}&15&23&27&29&30\\ \hline
+  \text{edge}&(2,18)&(17,25)&(8,12)&(12,14)&(2,3)\\
+  \text{missing word}&2&17&8&12&2
+\end{array}
+\]
+Every removed row occurs. All smaller traces are full, since any omission there would give at least two omissions on a containing four-set. Thus $H$ is sharp at four. For every key the next table gives a query, displayed as a singleton mask, at which the missing bit is zero and the predicted bit is one.
+\begin{equation*}
+\begin{array}{c|rrrrrrrrrr}
+ \text{key}&7&11&13&14&19&21&22&25&26&28\\ \hline
+ \text{query}&8&4&16&1&4&2&8&2&1&1
+\end{array}
+\end{equation*}
+
+We will extend $H$ along with a nested sequence $(L_k)_{k\ge0}$ of classes, each maximum at $k-1$. Write $W_j$ for all rows of weight at least $j$. Use
+\[
+\begin{aligned}
+ L_0&=\varnothing,& L_1&=\{31\},& L_2&=W_4,\\
+ L_3&=(W_3\setminus\{14,25\})\cup\{6,9\},&
+ L_4&=W_2,& L_5&=2^U\setminus\{2\}.
+\end{aligned}
+\]
+Take $L_k=2^U$ for $k\ge6$. The sizes starting at $L_1$ are $1,6,16,26,31,32$ and then constant. To check the dimension bound for $L_3$, intersect its rows with the ten keys in the order displayed above. The missing patterns are respectively $0,0,0,0,0,0,16,8,0,0$. For the other levels the weight bound or the single exclusion gives the claim. Directly from the lists,
+\begin{equation}\label{eq:nest}
+         L_d\subseteq H\subseteq L_{d+2},\qquad h\notin L_d
+         \qquad(d=3).
+\end{equation}
+
+\subsection{Two extensions}
+
+For a new site $i$ write $[A,B]=A\cup\{b\cup\{i\}:b\in B\}$.
+\begin{lemma}\label{lem:layers}
+If $B\subseteq A$, $A$ is sharp at $k+1$ and $B$ is sharp at $k$, then $[A,B]$ is sharp at $k+1$. Its deficiency at $k$ is $D_k(A)+D_{k-1}(B)$.
+\end{lemma}
+\begin{proof}
+Old sets see $A$. On $T\cup\{i\}$ with $|T|\le k$ and $T\subseteq U$, the zero-layer is full, so
+\begin{equation}\label{eq:layer}
+ G_{[A,B]}(T\cup\{i\})=\{w\cup\{i\}:w\in G_B(T)\}.
+\end{equation}
+This gives the stated traces. An absent row at zero hits an old omission of $A$. One at one hits the extension of an omission of $B$. The count follows from $|[A,B]|=|A|+|B|$ and Pascal's identity.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:main}\textup{(ii)}]
+Maintain a family $H$ sharp at $d+1$ of deficiency two, a row $h\in H$ defeating all keys, and the nested maximum classes in \eqref{eq:nest}. In both extensions put $L'_0=\varnothing$ and $L'_k=[L_k,L_{k-1}]$ for $k\ge1$. These classes are nested and maximum by Lemma~\ref{lem:layers}.
+
+\emph{Keep $d$ fixed.} Use $H'=[H,L_d]$ and $h'=h$. Old keys retain their errors. A key containing $i$ uses $d-1$ old sites. By \eqref{eq:layer} its predictions at the other old sites are exactly those of that smaller key in $L_d$. As $h\notin L_d$, Lemma~\ref{lem:cubes} rules out recovery. Layerwise inclusion gives $L'_d\subseteq H'\subseteq L'_{d+2}$ and $h'\notin L'_d$.
+
+\emph{Increase $d$ by one.} Use $H'=[L_{d+2},H]$ and $h'=h\cup\{i\}$. A key of size $d+1$ avoiding $i$ predicts zero there, since the zero-layer is full. A key containing $i$ inherits the error of its old $d$-set by \eqref{eq:layer}. Now $L'_{d+1}\subseteq H'\subseteq L'_{d+3}$, and the one-layer of $L'_{d+1}$ excludes $h$.
+
+Lemma~\ref{lem:layers} gives sharpness and preserves deficiency two in both cases. Starting with the five sites, perform $n-d-2$ extensions of the first kind and $d-3$ of the second.
+\end{proof}
+
+\section{One exceptional trace}\label{sec:fallback}
+
+For Theorem~\ref{th:main}(iii) the crucial feature is the final zero in the fallback rule. We first give the seven-site construction, then lift the same failure through all higher dimensions.
+
+\begin{proof}[Proof of Theorem~\ref{th:main}\textup{(iii)}]
+Order the sites as $a,z,u_1,u_2,u_3,u_4,f$, with $a$ the low bit. Remove the vertices of the following path from the cube.
+\begin{equation}\label{eq:path}
+ 49\xrightarrow{a}48\xrightarrow{z}50\xrightarrow{u_1}54
+ \xrightarrow{u_2}62\xrightarrow{u_3}46\xrightarrow{u_4}14
+ \xrightarrow{z}12\xrightarrow{f}76 .
+\end{equation}
+The path is induced. On a segment containing at most one $z$-step all flips are distinct, and any segment with both $z$-steps changes all four middle sites. Thus projecting away one site loses a word for each step in that direction. Only the projection away from $z$ loses two words. Every removed vertex touches an edge whose direction occurs once, so restoring that vertex shatters a six-set. Every five-set is contained in a six-set with just one omission. Consequently the remaining class $H$ is maximal of VC dimension five and has $119=M_5(7)-1$ rows.
+
+Take $h=60$, the row with just the four middle bits set. This is the path vertex $62$ with the $z$-bit reset, and it survives. A key omits two sites.
+
+\emph{If the key omits $z$,} query the other omitted site $x$. The two words missing from the projection away from $z$ have endpoint bits $a=f=0$ and middle strings $0011$ and $1100$. For $x=a$ or $f$ the full one-layer gives the wrong answer. For a middle $x$ neither layer is full. Each missing word differs from $h$ at two middle sites, hence still differs on the key after dropping $x$. Both extensions occur. The fallback returns zero, although $h(x)=1$.
+
+\emph{If the key contains $z$,} write the two omitted sites as $x,y$ in order of their flips. When we query $x$, the missing word comes from the $y$-edge, where $x$ already has its final bit. Thus the decoder predicts the initial bit at $x$. At $y$ it predicts the final bit, using the $x$-edge. No vertex of the path has this pair of values. The target agrees with the path vertex $62$ on $x,y$, so one prediction fails.
+
+\emph{The lift.}
+Suppose we have such an example on $U$ with $|U|=d+2$, target $h$, and an omitted row $a_0$. At a new site $i$ form
+\[
+           A=2^U\setminus\{a_0\},\qquad H'=[A,H],
+           \qquad h'=h\cup\{i\}.
+\]
+\newpage
+The class $A$ is maximum at $d+1$. The trace on $U$ misses just $a_0$, and \eqref{eq:layer} holds for $|T|\le d+1$ because all proper traces of $A$ are full. Hence the exceptional set gains the new site and remains the only one with two omissions. The smaller traces are full. Restoring the sole absent row at zero fills the omission on $U$. Every absent row at one fills the lift of a unique omission witnessing maximality in $H$. The sizes add, leaving deficiency one.
+
+A key of size $d+1$ avoiding $i$ predicts zero there. For a key $J\cup\{i\}$ and an old query, all the new missing words are precisely the old ones with $i$ adjoined. The transmitted bit at $i$ is one. Therefore both tests in \eqref{eq:one} are unchanged from the old key $J$, including the test for a missing zero-extension. The new key inherits an error. This proves the induction.
+\end{proof}
+
+For the row $60$ one can see the successful keys in part~(i) explicitly. Fix either missing word on the exceptional six-set and let $x$ be a middle site where that word has bit zero. Omit $x$ and $z$. Rule~\eqref{eq:fixed} predicts one at $x$. At $z$ it sees the $x$-edge of \eqref{eq:path}, whose $z$-bit is one, and predicts zero. Both answers are correct.
+
+\section{Formal proofs}\label{sec:formal}
+
+The \href{\repo/tree/752cf9e5033fd53c1d8b7aec3cfec51eb290f412}{proof repository} contains the Lean~4.36.0 sources and a pinned Mathlib dependency. Each link below points to the corresponding lines in a fixed revision. Earlier proofs link to their original Goldbach files.
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}p{.31\linewidth}p{.64\linewidth}@{}}
+\toprule
+Result & Lean proof or definition\\
+\midrule
+Decoder \eqref{eq:one}--\eqref{eq:fixed} &
+\pcode{Paper/Decoder}{13-L57}{Full layers, fallback and singleton rule},
+\pcode{Paper/Decoder}{59-L84}{success and maximality}\\
+Proposition~\ref{pr:fail} &
+\scode{SubsetSix}{91-L126}{Triple traces and exterior errors},
+\scode{SubsetSix}{180-L193}{saturation},
+\pcode{Paper/Six}{9-L29}{block coordinates and failure}\\
+Proposition~\ref{pr:repair} &
+\scode{Rule}{11-L28}{Sensitivity},
+\scode{Forced}{31-L48}{forced bits},
+\scode{SixLower}{117-L151}{lower bound},
+\scode{SixCover}{10-L91}{decoder and coverage},
+\pcode{Paper/Repair}{10-L44}{table check}, \pcode{Paper/Repair}{46-L57}{full rows}, \pcode{Paper/Sizes}{10-L34}{smaller keys}\\
+Deletion \eqref{eq:def} &
+\gcode{Faces}{176-L194}{Pascal count}, \gcode{Faces}{196-L249}{fiber count},
+\pcode{Paper}{33-L42}{deficiency identity},
+\gcode{Faces}{293-L340}{deficiency bound},
+\gcode{Faces}{352-L396}{maximum traces}\\
+Lemmas~\ref{lem:cubes} and~\ref{lem:projection} &
+\gcode{Sandwich}{47-L146}{Cubes and counts},
+\gcode{Sandwich}{149-L173}{maximum projection},
+\gcode{Sandwich}{203-L247}{exterior predictions}\\
+Theorem~\ref{th:main}(i) &
+\gcode{Sandwich}{186-L201}{Admissibility},
+\gcode{Decoder}{15-L104}{locks and corners},
+\gcode{Decoder}{120-L173}{recovery},
+\pcode{Paper/Decoder}{86-L99}{singleton corollary}\\
+Lemma~\ref{lem:layers}, Theorem~\ref{th:main}(ii) &
+\gcode{Seed}{9-L53}{Five sites},
+\gcode{Extension}{14-L121}{layer and nesting lemmas},
+\gcode{Extension}{147-L245}{extensions},
+\pcode{Paper/Decoder}{101-L117}{printed decoder}\\
+Theorem~\ref{th:main}(iii) &
+\pcode{Paper/Fallback}{11-L28}{Path and finite check},
+\pcode{Paper/Lift}{29-L107}{lifting},
+\pcode{Paper/Lift}{109-L130}{all dimensions},
+\pcode{Paper}{11-L30}{separation}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Lean counts six ordered pairs for three sensitive pairs. To recover \eqref{eq:blocks} from the bit masks, complement sites $0,2,4$ and send the old positions to $0,1,4,2,5,3$, respectively. The table check includes the retained labels. For the general results, \texttt{small U k} counts by the strict cutoff $|I|<k$ and $k=d+1$. The finite checks use kernel reduction. The \pcode{Audit}{1-L158}{audit of 119 public theorems} finds no axioms beyond propositional extensionality, classical choice and quotient soundness.
+
+\clearpage
+\Hd{Acknowledgments.}
+I thank \href{https://www.goldbach.tech/}{Our Goldbach Community} for the research platform and proof verification infrastructure, and the Lean and Mathlib contributors for the formalization tools.
+
+\Hd{Use of AI.}
+AI agents developed the arguments and Lean proofs, searched the literature, drafted the manuscript and assisted with checking and revision. Lean checks the formal statements. The interpretation of the historical question and the comparison with prior work require separate judgment.
+
+\section*{References}
+\phantomsection\addcontentsline{toc}{section}{References}
+\begingroup
+\small
+\begin{list}{}{\setlength{\leftmargin}{2.45em}\setlength{\labelwidth}{2.05em}
+\setlength{\labelsep}{.4em}\setlength{\itemsep}{5pt}\setlength{\parsep}{0pt}}
+\raggedright
+\entry{1}{S.~Floyd and M.~Warmuth. \href{https://tr.soe.ucsc.edu/sites/default/files/technical-reports/UCSC-CRL-93-13.pdf\#page=18}{Sample compression, learnability, and the Vapnik--Chervonenkis dimension}. UCSC-CRL-93-13, University of California, Santa Cruz, 1993, Section~7.2.}
+\entry{2}{S.~Floyd and M.~Warmuth. \href{https://doi.org/10.1023/A:1022660318680}{Sample compression, learnability, and the Vapnik--Chervonenkis dimension}. \emph{Machine Learning} \textbf{21} (1995), 269--304. \href{https://mwarmuth.bitbucket.io/pubs/J30.pdf\#page=29}{Section~7.2, pp.~297--298}.}
+\entry{3}{N.~Sauer. \href{https://doi.org/10.1016/0097-3165(72)90019-2}{On the density of families of sets}. \emph{J. Combin. Theory Ser.~A} \textbf{13} (1972), 145--147.}
+\entry{4}{D.~Kuzmin and M.~K.~Warmuth. \href{https://jmlr.org/papers/volume8/kuzmin07a/kuzmin07a.pdf\#page=28}{Unlabeled compression schemes for maximum classes}. \emph{J. Mach. Learn. Res.} \textbf{8} (2007), 2047--2081.}
+\entry{5}{S.~Moran and M.~K.~Warmuth. \href{https://doi.org/10.1007/978-3-319-46379-7_3}{Labeled compression schemes for extremal classes}. In \emph{Algorithmic Learning Theory}, LNCS \textbf{9925} (2016), 34--49. \href{https://arxiv.org/pdf/1506.00165\#page=12}{Preprint, Algorithm~1}.}
+\entry{6}{D.~Pálvölgyi and G.~Tardos. \href{https://doi.org/10.1016/j.dam.2019.09.022}{Unlabeled compression schemes exceeding the VC-dimension}. \emph{Discrete Appl. Math.} \textbf{276} (2020), 102--107. \href{https://arxiv.org/pdf/1811.12471\#page=7}{Preprint, p.~7}.}
+\entry{7}{S.~Hanneke and A.~Shaeiri. \href{https://arxiv.org/abs/2612.23478}{Refuting the RTD, NCTD, and stable sample compression conjectures}. arXiv:2612.23478 (2026).}
+\entry{8}{S.~Hanneke and A.~Shaeiri. \href{https://arxiv.org/abs/2612.44200}{Proper sample compression requires exponential size}. arXiv:2612.44200 (2026).}
+\entry{9}{Y.~Cai, V.~Gupta, Y.~Jiang, C.~Liaw, A.~Mehta, S.~Moran, G.~Velegkas, D.~Wang and M.~K.~Warmuth. \href{https://arxiv.org/abs/2611.25011}{Near-quadratic sample compression for all VC classes}. arXiv:2611.25011 (2026).}
+\entry{10}{N.~Frankl, S.~Kiselev, A.~Kupavskii and B.~Patkós. \href{https://doi.org/10.1016/j.ejc.2022.103528}{VC-saturated set systems}. \emph{European J. Combin.} \textbf{104} (2022), 103528. \href{https://arxiv.org/pdf/2005.12545\#page=4}{Preprint, p.~4}.}
+\entry{11}{C.~Kusch and T.~Mészáros. \href{https://doi.org/10.1016/j.dam.2019.07.016}{Shattering-extremal set systems from Sperner families}. \emph{Discrete Appl. Math.} \textbf{276} (2020), 92--101. \href{https://arxiv.org/pdf/1710.03165\#page=3}{Preprint, Proposition~1.7}.}
+\entry{12}{J.~H.~Rubinstein, B.~I.~P.~Rubinstein and P.~L.~Bartlett. \href{https://doi.org/10.1007/978-3-319-21852-6_21}{Bounding embeddings of VC classes into maximum classes}. In \emph{Measures of Complexity} (2015), 303--325. \href{https://arxiv.org/pdf/1401.7388\#page=11}{Preprint, Proposition~3 and Theorem~4}.}
+\entry{13}{B.~I.~P.~Rubinstein, P.~L.~Bartlett and J.~H.~Rubinstein. \href{https://www.bipr.net/papers/RBR07-JCSS.pdf\#page=22}{Shifting: One-inclusion mistake bounds and sample compression}. \emph{J. Comput. System Sci.} \textbf{75} (2009), 37--59.}
+\end{list}
+\endgroup
+\end{document}
